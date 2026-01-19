@@ -1,0 +1,360 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Card3D from "../components/3DCard.astro";
+
+// DATA: Productos locales de la carpeta /public/products/
+const projects = [
+    {
+        title: "Molino Navideño",
+        category: "Impresión 3D",
+        materials: ["IMPRESIÓN 3D", "MDF", "ACRÍLICO"],
+        description:
+            "Modelo de molino detallado con branding 'LoadING'. Diseño exclusivo visualizado en Ibarra, Ecuador.",
+        image: "/products/molino.jpg",
+    },
+    {
+        title: "Caja de Vinos Temática",
+        category: "Personalización",
+        materials: ["MDF", "Acrílico"],
+        description:
+            "Cajas de vino personalizadas con corte láser. El regalo corporativo o personal perfecto con acabados premium.",
+        image: "/products/vino.jpg",
+    },
+    {
+        title: "Santa Express",
+        category: "Modelado 3D",
+        materials: ["Filamento PLA", "Resina"],
+        description:
+            "Modelo de Santa Express altamente detallado, fabricado con técnicas mixtas de impresión 3D y corte láser.",
+        image: "/products/tren.jpg",
+    },
+    {
+        title: "Nacimiento Navideño",
+        category: "Corte Láser",
+        materials: ["MDF", "Pintura"],
+        description:
+            "Pesebre detallado cortado en láser, diseño original de Ibarra. Ideal para decoración festiva.",
+        image: "/products/nacimiento.jpg",
+    },
+    {
+        title: "Letreros retro iluminados",
+        category: "Corte Láser",
+        materials: ["MDF Multicapa"],
+        description:
+            "Cuadros y piezas artísticas con efecto de profundidad mediante capas de MDF cortado a láser.",
+        image: "/products/arte.jpg",
+    },
+    {
+        title: "Medallas Deportivas",
+        category: "Impresión 3D",
+        materials: ["PLA", "Dorado/Negro"],
+        description:
+            "Medallas personalizadas con relieve 3D para torneos (ej. Pumas Basketball). Diseño único y resistente.",
+        image: "/products/medallas.jpg",
+    },
+];
+
+// Extract unique categories for dynamic buttons
+const categories = ["Todos", ...new Set(projects.map((p) => p.category))];
+---
+
+<Layout title="Catálogo">
+    <section class="catalog-section container">
+        <div class="catalog-header">
+            <h1 class="page-title" id="catalog-title">
+                Catálogo <span class="text-gradient">loadING</span>
+            </h1>
+            <p class="catalog-subtitle">
+                Explora nuestra colección de trabajos y productos
+                personalizados.
+            </p>
+        </div>
+
+        <!-- Dynamic Filters -->
+        <div class="filter-scroll-container opacity-0" id="filters">
+            <div class="filter-track">
+                {
+                    categories.map((category) => (
+                        <button
+                            class={`filter-btn ${category === "Todos" ? "active" : ""}`}
+                            data-category={category}
+                        >
+                            {category}
+                        </button>
+                    ))
+                }
+            </div>
+        </div>
+
+        <div class="projects-grid" id="projects-grid">
+            {
+                projects.map((project) => (
+                    <div
+                        class="catalog-item opacity-0"
+                        data-category={project.category}
+                    >
+                        <Card3D
+                            title={project.title}
+                            category={project.category}
+                            materials={project.materials}
+                            description={project.description}
+                            image={project.image}
+                        />
+                    </div>
+                ))
+            }
+        </div>
+    </section>
+</Layout>
+
+<script>
+    import { gsap } from "gsap";
+
+    // Initial Animation
+    const tl = gsap.timeline();
+
+    tl.from("#catalog-title", {
+        y: -50,
+        opacity: 0,
+        duration: 1,
+        ease: "power3.out",
+    })
+        .from(
+            ".catalog-subtitle",
+            {
+                y: 20,
+                opacity: 0,
+                duration: 0.8,
+            },
+            "-=0.5",
+        )
+        .to("#filters", {
+            opacity: 1,
+            duration: 0.5,
+        })
+        .to(
+            ".catalog-item",
+            {
+                y: 0,
+                opacity: 1,
+                duration: 0.8,
+                stagger: 0.1,
+                ease: "back.out(1.2)",
+            },
+            "-=0.3",
+        );
+
+    // Filtering Logic
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const catalogItems = document.querySelectorAll(".catalog-item");
+
+    filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            // Update Active State
+            filterBtns.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+
+            const selectedCategory = btn.getAttribute("data-category");
+
+            // Filter Items
+            const itemsToHide: Element[] = [];
+            const itemsToShow: Element[] = [];
+
+            catalogItems.forEach((item) => {
+                const itemCategory = item.getAttribute("data-category");
+
+                if (
+                    selectedCategory === "Todos" ||
+                    itemCategory === selectedCategory
+                ) {
+                    itemsToShow.push(item);
+                } else {
+                    itemsToHide.push(item);
+                }
+            });
+
+            // Animate using GSAP
+            if (itemsToHide.length > 0) {
+                gsap.to(itemsToHide, {
+                    scale: 0.8,
+                    opacity: 0,
+                    duration: 0.3,
+                    onComplete: () => {
+                        itemsToHide.forEach(
+                            (el) =>
+                                ((el as HTMLElement).style.display = "none"),
+                        );
+                        // Trigger layout refresh (optional depending on grid behavior)
+                    },
+                });
+            }
+
+            if (itemsToShow.length > 0) {
+                itemsToShow.forEach(
+                    (el) => ((el as HTMLElement).style.display = "block"),
+                );
+                gsap.to(itemsToShow, {
+                    scale: 1,
+                    opacity: 1,
+                    duration: 0.4,
+                    stagger: 0.05,
+                    delay: 0.1,
+                    ease: "power2.out",
+                });
+            }
+        });
+    });
+</script>
+
+<style>
+    .catalog-section {
+        min-height: 100vh;
+        padding-top: 10rem;
+        padding-bottom: 4rem;
+        overflow-x: hidden; /* Prevent horizontal scroll on body */
+    }
+
+    .catalog-header {
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+
+    .page-title {
+        font-size: 2.5rem; /* Mobile Size */
+        font-weight: 700;
+        font-family: var(--font-heading);
+        margin-bottom: 1rem;
+    }
+
+    @media (min-width: 768px) {
+        .page-title {
+            font-size: 3.5rem;
+        }
+    }
+
+    .catalog-subtitle {
+        color: #8892b0;
+        font-size: 1rem;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    /* ---- NEW SCROLL WRAPPER STRUCTURE ---- */
+
+    .filter-scroll-container {
+        width: 100vw; /* Full Viewport Width */
+        margin-left: 50%; /* Center trick */
+        transform: translateX(-50%); /* Center trick */
+        overflow-x: auto; /* Enable Scroll */
+        padding-bottom: 1rem; /* Space for scrollbar (hidden) */
+        margin-bottom: 2rem;
+        -webkit-overflow-scrolling: touch; /* Smooth iOS Scroll */
+
+        /* Hide Scrollbar */
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .filter-scroll-container::-webkit-scrollbar {
+        display: none;
+    }
+
+    .filter-track {
+        display: flex;
+        gap: 0.75rem;
+        padding: 0 1.5rem; /* Padding at ends of list */
+        width: max-content; /* FORCE Horizontal Layout (won't wrap) */
+        margin: 0 auto; /* Center content if smaller than screen */
+    }
+
+    /* Ensure content is at least screen width to allow centering or scrolling */
+    @media (max-width: 768px) {
+        .filter-track {
+            margin: 0; /* Align left for scrolling on mobile */
+        }
+    }
+
+    .filter-btn {
+        padding: 0.5rem 1.25rem;
+        font-size: 0.85rem;
+        border-radius: 9999px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: transparent;
+        color: #9ca3af;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: var(--font-body);
+        white-space: nowrap;
+    }
+
+    /* DESKTOP OVERRIDES */
+    @media (min-width: 768px) {
+        .filter-scroll-container {
+            width: 100%; /* Back to container width */
+            margin-left: 0;
+            transform: none;
+            overflow-x: visible;
+            margin-bottom: 5rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .filter-track {
+            display: flex;
+            flex-wrap: wrap; /* Restore wrapping */
+            justify-content: center;
+            width: auto; /* Allow wrapping */
+            gap: 2rem;
+            padding: 0;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 2rem;
+            font-size: 1rem;
+            margin: 0.5rem;
+        }
+    }
+
+    .filter-btn:hover {
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+    }
+
+    .filter-btn.active {
+        background-color: var(--color-primary);
+        color: #000;
+        border-color: var(--color-primary);
+        font-weight: 600;
+    }
+
+    .projects-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        min-height: 50vh; /* Prevent collapse when empty */
+    }
+
+    @media (min-width: 768px) {
+        .projects-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .projects-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    .catalog-item {
+        transform: translateY(2rem); /* Start position for animation */
+        height: 100%;
+        will-change: transform, opacity;
+    }
+
+    .opacity-0 {
+        opacity: 0;
+        display: block; /* Ensure they take up space initially */
+    }
+</style>

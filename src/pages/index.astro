@@ -1,0 +1,432 @@
+---
+import Layout from "../layouts/Layout.astro";
+import MagneticButton from "../components/MagneticButton.astro";
+
+// SVG Paths for "load" and "ING" for animation
+const loadPath =
+	"M 10 80 L 10 20 L 30 80 L 30 20 M 40 50 A 20 20 0 1 1 80 50 A 20 20 0 1 1 40 50 M 90 80 L 100 20 L 110 80 M 92 60 L 108 60 M 120 20 L 120 80 L 150 50 L 120 20";
+// Note: Above path is a placeholder concept. I will use standard text inside SVG for easier implementation and accessibility, masked with stroke animations.
+---
+
+<Layout title="Inicio">
+	<div class="scroll-container">
+		<!-- Hero Section -->
+		<section class="hero-section">
+			<div class="hero-bg">
+				<div class="marquee-container">
+					<div class="marquee-text outline-text">
+						FUTURE OF 3D PRINTING - INNOVATION - PRECISION - &nbsp;
+					</div>
+					<div class="marquee-text outline-text">
+						FUTURE OF 3D PRINTING - INNOVATION - PRECISION - &nbsp;
+					</div>
+				</div>
+			</div>
+
+			<div class="hero-content">
+				<div class="svg-title-container">
+					<svg class="hero-svg-text" viewBox="0 0 600 150">
+						<defs>
+							<linearGradient
+								id="textGradient"
+								x1="0%"
+								y1="0%"
+								x2="100%"
+								y2="0%"
+							>
+								<stop
+									offset="0%"
+									style="stop-color:var(--color-primary);stop-opacity:1"
+								></stop>
+								<stop
+									offset="100%"
+									style="stop-color:var(--color-secondary);stop-opacity:1"
+								></stop>
+							</linearGradient>
+							<mask id="textMask">
+								<text
+									x="50%"
+									y="50%"
+									dy=".35em"
+									text-anchor="middle"
+									class="mask-text">loadING</text
+								>
+							</mask>
+						</defs>
+
+						<!-- Base Text Stroke -->
+						<text
+							x="50%"
+							y="50%"
+							dy=".35em"
+							text-anchor="middle"
+							class="stroke-text">loadING</text
+						>
+
+						<!-- Filled Gradient Text (Revealed) -->
+						<rect
+							x="0"
+							y="0"
+							width="100%"
+							height="100%"
+							fill="url(#textGradient)"
+							mask="url(#textMask)"
+							class="fill-rect"></rect>
+					</svg>
+				</div>
+
+				<div class="subtitle-container overflow-hidden">
+					<p class="hero-subtitle">
+						Ingeniería de Precisión • Diseño Paramétrico
+					</p>
+				</div>
+
+				<div class="cta-container">
+					<MagneticButton href="/catalogo" text="Explorar" />
+				</div>
+			</div>
+
+			<div class="scroll-downs">
+				<div class="mousey">
+					<div class="scroller"></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Dynamic Scroll Section -->
+		<section id="services" class="services-section">
+			<div class="container relative z-10">
+				<div class="section-header">
+					<span class="section-label">01 // Servicios</span>
+					<h2 class="section-heading">
+						Creación <br /><span class="text-stroke">Digital</span>
+					</h2>
+				</div>
+
+				<div class="cards-stack">
+					<div class="info-card">
+						<span class="card-num">01</span>
+						<h3>DISEÑO E IMPRESIÓN 3D</h3>
+						<p>
+							Modelado paramétrico y fabricación aditiva de alta
+							precisión para prototipos y piezas finales.
+						</p>
+					</div>
+					<div class="info-card">
+						<span class="card-num">02</span>
+						<h3>CORTE Y GRABADO LASER</h3>
+						<p>
+							Corte de materiales diversos y grabado detallado
+							para personalización y señalética.
+						</p>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</Layout>
+
+<script>
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	// Initial Load Sequence
+	const tl = gsap.timeline();
+
+	// 1. Text Stroke Animation
+	tl.from(".stroke-text", {
+		strokeDasharray: 2000,
+		strokeDashoffset: 2000,
+		duration: 2,
+		ease: "power2.inOut",
+	})
+		// 2. Fill Reveal
+		.from(
+			".fill-rect",
+			{
+				scaleX: 0,
+				transformOrigin: "left center",
+				duration: 1.5,
+				ease: "expo.out",
+			},
+			"-=1",
+		)
+		// 3. Subtitle & CTA
+		.from(
+			".hero-subtitle",
+			{
+				y: 100,
+				opacity: 0,
+				duration: 1,
+				ease: "power3.out",
+			},
+			"-=1",
+		)
+		.from(
+			".cta-container",
+			{
+				y: 50,
+				opacity: 0,
+				duration: 1,
+				ease: "back.out(1.7)",
+			},
+			"-=0.8",
+		);
+
+	// Marquee Scroll Effect
+	gsap.to(".marquee-container", {
+		xPercent: -50,
+		ease: "none",
+		scrollTrigger: {
+			trigger: ".hero-section",
+			start: "top top",
+			end: "bottom top",
+			scrub: 0.5,
+		},
+	});
+
+	// Parallax Services Text
+	gsap.to(".text-stroke", {
+		x: 100,
+		scrollTrigger: {
+			trigger: ".services-section",
+			start: "top bottom",
+			end: "bottom top",
+			scrub: 1,
+		},
+	});
+
+	// Stacking Cards Effect
+	const cards = gsap.utils.toArray(".info-card");
+	cards.forEach((card: any, i) => {
+		gsap.from(card, {
+			y: 100,
+			opacity: 0,
+			duration: 1,
+			scrollTrigger: {
+				trigger: card,
+				start: "top 80%",
+				end: "bottom 80%",
+				toggleActions: "play none none reverse",
+				scrub: 1,
+			},
+		});
+	});
+</script>
+
+<style>
+	.hero-section {
+		height: 100vh;
+		width: 100%;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		position: relative;
+		overflow: hidden;
+	}
+
+	.hero-bg {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 0;
+		display: flex;
+		align-items: center;
+		opacity: 0.05;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.marquee-container {
+		display: flex;
+		white-space: nowrap;
+		will-change: transform;
+	}
+
+	.marquee-text {
+		font-family: var(--font-heading);
+		font-size: 15vw;
+		font-weight: 900;
+		line-height: 1;
+	}
+
+	.outline-text {
+		-webkit-text-stroke: 1px #fff; /* Thinner stroke on mobile */
+		color: transparent;
+	}
+
+	.hero-content {
+		z-index: 10;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 100%;
+		max-width: 90vw;
+	}
+
+	.svg-title-container {
+		width: 100%;
+		max-width: 800px;
+		margin-bottom: 2rem;
+	}
+
+	.hero-svg-text {
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+
+	.stroke-text {
+		font-family: var(--font-heading);
+		font-weight: 900;
+		font-size: 60px; /* Mobile Size */
+		fill: transparent;
+		stroke: rgba(255, 255, 255, 0.2);
+		stroke-width: 2px;
+	}
+
+	@media (min-width: 768px) {
+		.stroke-text {
+			font-size: 130px;
+		}
+	}
+
+	.mask-text {
+		font-family: var(--font-heading);
+		font-weight: 900;
+		font-size: 60px; /* Mobile Size */
+		fill: white;
+	}
+
+	@media (min-width: 768px) {
+		.mask-text {
+			font-size: 130px;
+		}
+	}
+
+	.hero-subtitle {
+		font-size: 1.25rem;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: #8892b0;
+		margin-bottom: 3rem;
+	}
+
+	/* Mouse Scroller */
+	.mousey {
+		width: 3px;
+		padding: 10px 15px;
+		height: 35px;
+		border: 2px solid #fff;
+		border-radius: 25px;
+		opacity: 0.75;
+		box-sizing: content-box;
+		position: absolute;
+		bottom: 30px;
+		left: 50%;
+		transform: translateX(-50%);
+	}
+
+	.scroller {
+		width: 3px;
+		height: 10px;
+		border-radius: 25%;
+		background-color: #fff;
+		animation-name: scroll;
+		animation-duration: 2.2s;
+		animation-timing-function: cubic-bezier(0.15, 0.41, 0.69, 0.94);
+		animation-iteration-count: infinite;
+	}
+
+	@keyframes scroll {
+		0% {
+			opacity: 0;
+		}
+		10% {
+			transform: translateY(0);
+			opacity: 1;
+		}
+		100% {
+			transform: translateY(15px);
+			opacity: 0;
+		}
+	}
+
+	/* Services Section */
+	.services-section {
+		min-height: 100vh;
+		padding: 8rem 0;
+		position: relative;
+	}
+
+	.section-header {
+		margin-bottom: 5rem;
+	}
+
+	.section-label {
+		color: var(--color-primary);
+		font-family: "Courier New", monospace;
+		letter-spacing: 0.1em;
+		display: block;
+		margin-bottom: 1rem;
+	}
+
+	.section-heading {
+		font-size: 3rem; /* Mobile Size */
+		line-height: 0.9;
+		text-transform: uppercase;
+	}
+
+	@media (min-width: 768px) {
+		.section-heading {
+			font-size: 5rem;
+		}
+	}
+
+	.text-stroke {
+		-webkit-text-stroke: 1px rgba(255, 255, 255, 0.5);
+		color: transparent;
+		display: inline-block;
+	}
+
+	.cards-stack {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+		gap: 2rem;
+	}
+
+	.info-card {
+		background: var(--glass-bg);
+		border: 1px solid var(--glass-border);
+		padding: 3rem;
+		border-radius: 2px;
+		position: relative;
+		transition: 0.3s;
+	}
+
+	.info-card:hover {
+		border-color: var(--color-primary);
+	}
+
+	.card-num {
+		font-size: 4rem;
+		font-weight: 900;
+		opacity: 0.1;
+		position: absolute;
+		top: 1rem;
+		right: 2rem;
+		font-family: var(--font-heading);
+	}
+
+	h3 {
+		margin-bottom: 1rem;
+		font-size: 1.5rem;
+	}
+	p {
+		color: #8892b0;
+	}
+</style>

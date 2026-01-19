@@ -1,0 +1,110 @@
+---
+
+---
+
+<div id="toast-container" class="toast-container"></div>
+
+<script>
+    window.addEventListener("toast-message", (e: any) => {
+        const { message, type = "info" } = e.detail;
+        showToast(message, type);
+    });
+
+    function showToast(message: string, type: "success" | "error" | "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+
+        const toast = document.createElement("div");
+        toast.className = `toast toast-${type}`;
+
+        // Icon based on type
+        let icon = "";
+        if (type === "success") {
+            icon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        } else if (type === "error") {
+            icon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
+        }
+
+        toast.innerHTML = `
+            <div class="toast-content">
+                ${icon}
+                <span>${message}</span>
+            </div>
+        `;
+
+        container.appendChild(toast);
+
+        // Animate in
+        requestAnimationFrame(() => {
+            toast.classList.add("show");
+        });
+
+        // Remove after 3s
+        setTimeout(() => {
+            toast.classList.remove("show");
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }, 3000);
+    }
+</script>
+
+<style is:global>
+    .toast-container {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        z-index: 9999;
+        pointer-events: none;
+    }
+
+    .toast {
+        background: #09090b; /* Zinc 950 */
+        color: #fafafa;
+        border: 1px solid #27272a;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        width: 320px;
+        transform: translateY(100%);
+        opacity: 0;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: all;
+    }
+
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .toast-content {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .toast svg {
+        color: #fafafa;
+    }
+
+    /* Type variants */
+    .toast-success {
+        border-color: rgba(16, 185, 129, 0.2);
+    }
+    .toast-success svg {
+        color: #10b981;
+    }
+
+    .toast-error {
+        border-color: rgba(239, 68, 68, 0.2);
+    }
+    .toast-error svg {
+        color: #ef4444;
+    }
+</style>

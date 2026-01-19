@@ -1,0 +1,88 @@
+---
+// const currentYear = new Date().getFullYear();
+const currentYear = 2020;
+---
+
+<footer class="footer">
+    <div class="container text-center">
+        <h2 class="footer-logo">load<span class="text-primary">ING</span></h2>
+        <p class="footer-desc">
+            Transformando ideas en realidad con impresión 3D de alta precisión y
+            diseño futurista.
+        </p>
+
+        <div class="social-links">
+            <a
+                href="https://www.instagram.com/load_ing_ec"
+                target="_blank"
+                class="social-link">Instagram</a
+            >
+            <!-- <a href="#" class="social-link">Twitter</a> -->
+            <!-- <a href="#" class="social-link">LinkedIn</a> -->
+        </div>
+
+        <p class="copyright">
+            © {currentYear} loadING. Todos los derechos reservados.
+        </p>
+        <p class="credit">
+            Desarrollado por <span class="developer">2K12 SOLUTIONS</span>
+        </p>
+    </div>
+</footer>
+
+<style>
+    .footer {
+        padding: 3rem 0;
+        margin-top: 4rem;
+        background: rgba(5, 5, 16, 0.8);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    .credit {
+        font-size: 0.75rem;
+        color: #4b5563;
+        margin-top: 0.5rem;
+    }
+
+    .developer {
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+
+    .footer-logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-family: var(--font-heading);
+        margin-bottom: 1rem;
+    }
+
+    .footer-desc {
+        color: #9ca3af;
+        margin-bottom: 2rem;
+        max-width: 28rem;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .social-links {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .social-link {
+        color: #9ca3af;
+        transition: color 0.3s;
+    }
+
+    .social-link:hover {
+        color: var(--color-primary);
+    }
+
+    .copyright {
+        font-size: 0.875rem;
+        color: #4b5563;
+    }
+</style>
